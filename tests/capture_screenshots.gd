@@ -1,7 +1,7 @@
 extends SceneTree
 ## Renders 8 showcase 1920x1080 PNG screenshots of the Mark 85 character & all
 ## systems inside the existing empty test environment.
-## Run: xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method mobile --rendering-driver vulkan -s res://tests/capture_screenshots.gd -- --out=/abs/dir
+## Uses dynamic typing so Godot 4.4 -s startup does not parse autoload refs too early.
 
 var _out_dir := ""
 var _saved := 0
@@ -36,6 +36,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 
 	Engine.max_fps = 60
+	await process_frame
 	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	print("Renderer: %s | adapter: %s" % [RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_video_adapter_name()])
@@ -43,10 +44,10 @@ func _run() -> void:
 	var scene: Node3D = (load("res://scenes/test/test_environment.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 	current_scene = scene
-	var hero := scene.get_node("Mark85Character") as Mark85Character
-	var cam := scene.get_node("ThirdPersonCamera") as ThirdPersonCamera
-	var hud := scene.get_node("Mark85HUD") as Mark85HUD
-	var touch := scene.get_node("Mark85TouchControls") as Mark85TouchControls
+	var hero = scene.get_node("Mark85Character")
+	var cam = scene.get_node("ThirdPersonCamera")
+	var hud = scene.get_node("Mark85HUD")
+	var touch = scene.get_node("Mark85TouchControls")
 	var dbg_panel: Control = scene.get_node("DebugOverlay/Panel")
 	dbg_panel.visible = false
 	touch.visible = false
@@ -58,7 +59,7 @@ func _run() -> void:
 	cam.yaw = 152.0
 	cam.pitch = -6.0
 	cam._user_zoom_offset = -1.1
-	cam.set_mode(ThirdPersonCamera.CameraMode.GROUND, 0.0)
+	cam.set_mode(0, 0.0)
 	cam._apply_rotation()
 	await _step(35)
 	await _snap("01_mark85_front_hero")
@@ -68,7 +69,7 @@ func _run() -> void:
 	cam.yaw = 0.0
 	cam.pitch = -12.0
 	cam._user_zoom_offset = 0.0
-	cam.set_mode(ThirdPersonCamera.CameraMode.GROUND, 0.0)
+	cam.set_mode(0, 0.0)
 	cam._apply_rotation()
 	await _step(30)
 	await _snap("02_mark85_third_person_hud")
@@ -79,7 +80,7 @@ func _run() -> void:
 	cam.yaw = 165.0
 	cam.pitch = -3.0
 	cam._user_zoom_offset = -3.0
-	cam.set_mode(ThirdPersonCamera.CameraMode.GROUND, 0.0)
+	cam.set_mode(0, 0.0)
 	cam.target_offset = Vector3(0.0, 1.56, 0.0)
 	cam._mode_offset = Vector3(0.0, 1.56, 0.0)
 	cam._mode_shoulder = 0.0
@@ -93,7 +94,7 @@ func _run() -> void:
 	cam.yaw = 148.0
 	cam.pitch = -8.0
 	cam._user_zoom_offset = -0.7
-	cam.set_mode(ThirdPersonCamera.CameraMode.GROUND, 0.0)
+	cam.set_mode(0, 0.0)
 	cam._apply_rotation()
 	hero.anim_ctrl.trigger_suit_sequence(true)
 	await _step(28)
@@ -144,6 +145,8 @@ func _run() -> void:
 	await _step(15)
 	await _snap("08_mark85_android_touch_ui")
 
+	scene.queue_free()
+	await _step(2)
 	print("== Captured %d / 8 screenshots ==" % _saved)
 	await process_frame
 	quit(0 if _saved == 8 else 1)

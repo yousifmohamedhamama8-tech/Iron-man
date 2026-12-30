@@ -86,12 +86,19 @@ func _process(delta: float) -> void:
 		clear_target_lock()
 
 
+func _make_excludes() -> Array[RID]:
+	var excl: Array[RID] = []
+	if owner_body:
+		excl.append(owner_body.get_rid())
+	return excl
+
+
 func _get_aim_point() -> Vector3:
 	if has_target_lock:
 		if locked_node and is_instance_valid(locked_node):
 			return locked_node.global_position + Vector3(0.0, 1.0, 0.0)
 		return locked_point
-	var excl: Array[RID] = [owner_body.get_rid()] if owner_body else []
+	var excl := _make_excludes()
 	if camera_rig and camera_rig.has_method("get_aim_point"):
 		return camera_rig.get_aim_point(160.0, excl)
 	if owner_body:
@@ -216,7 +223,7 @@ func launch_missiles(count: int = 2) -> bool:
 	if not parent_node:
 		return false
 	var aim := _get_aim_point()
-	var excl: Array[RID] = [owner_body.get_rid()] if owner_body else []
+	var excl := _make_excludes()
 	var fwd := (-owner_body.global_basis.z).normalized()
 	var right := owner_body.global_basis.x.normalized()
 	for i in count:
@@ -257,7 +264,7 @@ func toggle_target_lock() -> void:
 	else:
 		# Empty test world: lock directly onto a 3D spatial aim coordinate so lock & homing missiles work!
 		locked_node = null
-		var excl: Array[RID] = [owner_body.get_rid()] if owner_body else []
+		var excl := _make_excludes()
 		locked_point = camera_rig.get_aim_point(120.0, excl) if camera_rig else owner_body.global_position + (-owner_body.global_basis.z * 45.0)
 		locked_label = "SPATIAL LOCK"
 	has_target_lock = true
@@ -278,7 +285,7 @@ func _spawn_repulsor(origin: Vector3, aim_point: Vector3, spd: float, dmg: float
 		return
 	var dir := (aim_point - origin).normalized()
 	var bolt := REPULSOR_SCENE.instantiate() as RepulsorProjectile
-	var excl: Array[RID] = [owner_body.get_rid()] if owner_body else []
+	var excl := _make_excludes()
 	parent_node.add_child(bolt)
 	bolt.global_position = origin
 	bolt.setup(dir, spd, dmg, b_scale, col, excl)

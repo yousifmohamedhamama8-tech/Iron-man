@@ -54,10 +54,10 @@ func initialize(p_visual_root: Node3D) -> void:
 	if anim_player:
 		anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		# Mark looping clips explicitly in case glTF imported them non-looping
-		var loop_clips := ["idle", "walk", "run", "fall_loop", "crouch_idle", "crouch_walk",
+		var loop_clips := ["idle", "walk", "run", "fall", "fall_loop", "crouch_idle", "crouch_walk",
 			"flight_hover", "flight_forward", "flight_backward", "flight_strafe_left",
 			"flight_strafe_right", "repulsor_charge"]
-		for cname in loop_clips:
+		for cname: String in loop_clips:
 			if anim_player.has_animation(cname):
 				anim_player.get_animation(cname).loop_mode = Animation.LOOP_LINEAR
 		play_state_anim("idle", 0.0, 1.0)
@@ -86,13 +86,18 @@ func get_animation_list() -> PackedStringArray:
 func play_state_anim(anim_name: String, blend: float = 0.16, speed: float = 1.0) -> void:
 	if not anim_player or _suit_seq_active:
 		return
-	if not anim_player.has_animation(anim_name):
+	var target_name := anim_name
+	if not anim_player.has_animation(target_name) and target_name.ends_with("_loop"):
+		var stripped := target_name.trim_suffix("_loop")
+		if anim_player.has_animation(stripped):
+			target_name = stripped
+	if not anim_player.has_animation(target_name):
 		return
-	if current_anim == anim_name and anim_player.is_playing():
+	if current_anim == target_name and anim_player.is_playing():
 		anim_player.speed_scale = speed
 		return
-	current_anim = anim_name
-	anim_player.play(anim_name, blend, speed)
+	current_anim = target_name
+	anim_player.play(target_name, blend, speed)
 
 
 func trigger_suit_sequence(equip: bool) -> void:
