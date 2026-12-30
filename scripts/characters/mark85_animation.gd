@@ -119,6 +119,11 @@ func is_suit_sequence_playing() -> bool:
 	return _suit_seq_active
 
 
+func cancel_suit_sequence() -> void:
+	_suit_seq_active = false
+	_suit_seq_timer = 0.0
+
+
 func trigger_arm_aim(side: String, duration: float = 0.55) -> void:
 	if side == "left" or side == "dual":
 		_aim_left_timer = maxf(_aim_left_timer, duration)

@@ -100,6 +100,7 @@ func reset_to_spawn() -> void:
 	stats.reset_all()
 	suit_mech.set_helmet_open(false)
 	weapons.clear_target_lock()
+	anim_ctrl.cancel_suit_sequence()
 	_set_state(LocomotionState.GROUND_IDLE)
 	anim_ctrl.play_state_anim("idle", 0.0, 1.0)
 	if camera_rig:

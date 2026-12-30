@@ -39,6 +39,7 @@ enum CameraMode {
 var yaw := 0.0
 var pitch := -12.0
 var mode: CameraMode = CameraMode.GROUND
+var manual_override := false
 
 var _target_distance := 4.5
 var _mode_offset := Vector3(0.0, 1.55, 0.0)
@@ -65,6 +66,8 @@ func _ready() -> void:
 
 
 func set_mode(new_mode: CameraMode, speed_mps: float = 0.0) -> void:
+	if manual_override:
+		return
 	mode = new_mode
 	match mode:
 		CameraMode.GROUND:
@@ -183,6 +186,9 @@ func _apply_rotation() -> void:
 	yaw = fposmod(yaw, 360.0)
 	yaw_pivot.rotation_degrees.y = yaw
 	pitch_pivot.rotation_degrees.x = pitch
+	if spring_arm and pitch > 0.5:
+		var safe_len := maxf(0.4, (global_position.y - 0.35) / maxf(sin(deg_to_rad(pitch)), 0.01))
+		spring_arm.spring_length = minf(spring_arm.spring_length, safe_len)
 
 
 func _process(delta: float) -> void:
@@ -195,7 +201,13 @@ func _process(delta: float) -> void:
 		var desired := target.global_position + target_offset
 		global_position = global_position.lerp(desired, 1.0 - exp(-follow_sharpness * delta))
 
-	spring_arm.spring_length = lerpf(spring_arm.spring_length, _target_distance, 1.0 - exp(-zoom_sharpness * delta))
+	var desired_len := lerpf(spring_arm.spring_length, _target_distance, 1.0 - exp(-zoom_sharpness * delta))
+	# Prevent spring arm from piercing the ground plane at y = 0 (even when pitched steeply upward)
+	if pitch > 0.5:
+		var sin_p := sin(deg_to_rad(pitch))
+		var safe_len := maxf(0.4, (global_position.y - 0.35) / maxf(sin_p, 0.01))
+		desired_len = minf(desired_len, safe_len)
+	spring_arm.spring_length = desired_len
 	spring_arm.position.x = lerpf(spring_arm.position.x, _mode_shoulder, 1.0 - exp(-8.0 * delta))
 	camera.fov = lerpf(camera.fov, _mode_fov, 1.0 - exp(-6.0 * delta))
 
@@ -210,9 +222,9 @@ func _process(delta: float) -> void:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
 
-	# Keep camera above the flat ground plane
-	if camera.global_position.y < 0.25:
-		camera.global_position.y = 0.25
+	# Enforce minimum world height after spring arm placement
+	if camera.global_position.y < 0.35:
+		camera.global_position.y = 0.35
 
 	DebugTools.watch("camera.yaw/pitch", "%.1f / %.1f" % [yaw, pitch])
 	DebugTools.watch("camera.distance", "%.2f (arm hit: %.2f)" % [_target_distance, spring_arm.get_hit_length()])

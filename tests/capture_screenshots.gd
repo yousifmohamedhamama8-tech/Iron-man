@@ -54,17 +54,22 @@ func _run() -> void:
 
 	await _step(20)
 
-	# 1. Front 3/4 hero shot (clean framing of full red & gold armor)
+	# 1. Front 3/4 hero shot (clean centered framing of full red & gold armor)
 	hud._canvas.visible = false
+	cam.manual_override = true
+	cam._target_distance = 3.2
+	cam._mode_offset = Vector3(0.0, 1.0, 0.0)
+	cam.target_offset = Vector3(0.0, 1.0, 0.0)
+	cam._mode_shoulder = 0.0
+	cam._mode_fov = 58.0
 	cam.yaw = 152.0
 	cam.pitch = -6.0
-	cam._user_zoom_offset = -1.1
-	cam.set_mode(0, 0.0)
 	cam._apply_rotation()
 	await _step(35)
 	await _snap("01_mark85_front_hero")
 
 	# 2. Default third-person gameplay view with futuristic Mark 85 HUD
+	cam.manual_override = false
 	hud._canvas.visible = true
 	cam.yaw = 0.0
 	cam.pitch = -12.0
@@ -77,13 +82,14 @@ func _run() -> void:
 	# 3. Close-up: helmet open + glowing eyes + proud hexagonal Arc Reactor
 	hud._canvas.visible = false
 	hero.suit_mech.set_helmet_open(true)
+	cam.manual_override = true
+	cam._target_distance = 1.45
+	cam._mode_offset = Vector3(0.0, 1.56, 0.0)
+	cam.target_offset = Vector3(0.0, 1.56, 0.0)
+	cam._mode_shoulder = 0.0
+	cam._mode_fov = 48.0
 	cam.yaw = 165.0
 	cam.pitch = -3.0
-	cam._user_zoom_offset = -3.0
-	cam.set_mode(0, 0.0)
-	cam.target_offset = Vector3(0.0, 1.56, 0.0)
-	cam._mode_offset = Vector3(0.0, 1.56, 0.0)
-	cam._mode_shoulder = 0.0
 	cam._apply_rotation()
 	await _step(65)
 	await _snap("03_mark85_helmet_open_closeup")
@@ -91,10 +97,14 @@ func _run() -> void:
 	await _step(45)
 
 	# 4. Mid suit-assembly sequence (separated armor plates flying in!)
+	cam.manual_override = true
+	cam._target_distance = 3.6
+	cam._mode_offset = Vector3(0.0, 1.05, 0.0)
+	cam.target_offset = Vector3(0.0, 1.05, 0.0)
+	cam._mode_shoulder = 0.0
+	cam._mode_fov = 58.0
 	cam.yaw = 148.0
 	cam.pitch = -8.0
-	cam._user_zoom_offset = -0.7
-	cam.set_mode(0, 0.0)
 	cam._apply_rotation()
 	hero.anim_ctrl.trigger_suit_sequence(true)
 	await _step(28)
@@ -102,6 +112,7 @@ func _run() -> void:
 	await _step(125)
 
 	# 5. Airborne hover with palm & boot thruster jets + flight HUD
+	cam.manual_override = false
 	hud._canvas.visible = true
 	cam.yaw = 28.0
 	cam.pitch = -8.0

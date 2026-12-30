@@ -213,6 +213,16 @@ func _run() -> void:
 	hero.toggle_arc_reactor()
 	await _step_frames(4)
 
+	# --- Suit disassembly / assembly plate animation -------------------------
+	var cp_idx: int = hero.anim_ctrl.get_bone_index("ChestPlate")
+	var cp_rest_pos := skel.get_bone_rest(cp_idx).origin
+	hero.toggle_suit_assembly()
+	_check(not hero.stats.suit_equipped and hero.anim_ctrl.is_suit_sequence_playing(),
+			"suit disassembly sequence starts cleanly")
+	await _step_frames(95)
+	var cp_disp := skel.get_bone_pose_position(cp_idx).distance_to(cp_rest_pos)
+	_check(cp_disp > 0.1, "suit disassembly separates ChestPlate (%.2f m)" % cp_disp)
+
 	# --- Reset, Camera clamp & Debug overlay ---------------------------------
 	hero.reset_to_spawn()
 	await _step_frames(15)
