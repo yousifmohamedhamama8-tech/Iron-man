@@ -1,0 +1,146 @@
+name: Godot CI (validate, test, screenshots, Android APK)
+
+on:
+  push:
+    branches: [iron-man-development]
+  pull_request:
+    branches: [main, iron-man-development]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.4.1
+  GODOT_RELEASE: stable
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot engine and export templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE }}-v1
+
+      - name: Download official Godot ${{ env.GODOT_VERSION }}
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_RELEASE}"
+          mkdir -p ~/godot-bin ~/.local/share/godot/export_templates
+          curl -fsSL -o /tmp/godot.zip "$BASE/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot-bin
+          mv ~/godot-bin/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_linux.x86_64 ~/godot-bin/godot
+          curl -fsSL -o /tmp/templates.tpz "$BASE/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_export_templates.tpz"
+          unzip -q /tmp/templates.tpz -d /tmp/tpl
+          mv /tmp/tpl/templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_RELEASE}
+          rm -f /tmp/godot.zip /tmp/templates.tpz
+
+      - name: Install Godot on PATH
+        run: |
+          chmod +x ~/godot-bin/godot
+          echo "$HOME/godot-bin" >> "$GITHUB_PATH"
+          ~/godot-bin/godot --version
+
+      - name: Install virtual display and software Vulkan/GL (Mesa)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 libvulkan1 > /dev/null
+
+      - name: Import project (generates .godot cache, class registry)
+        run: |
+          mkdir -p build/logs
+          godot --headless --path . --import 2>&1 | tee build/logs/import.log
+          if grep -nE "SCRIPT ERROR|Parse Error|SHADER ERROR|Failed loading resource" build/logs/import.log; then echo "::error::Engine errors found in build/logs/import.log"; exit 1; fi
+
+      - name: Validate all scripts, shaders and scenes
+        run: |
+          set -o pipefail
+          godot --headless --path . -s res://tests/validate_project.gd 2>&1 | tee build/logs/validate.log
+          if grep -nE "SCRIPT ERROR|Parse Error|SHADER ERROR" build/logs/validate.log; then echo "::error::Engine errors found in build/logs/validate.log"; exit 1; fi
+
+      - name: Run test suite
+        run: |
+          set -o pipefail
+          godot --headless --path . -s res://tests/run_tests.gd 2>&1 | tee build/logs/tests.log
+          if grep -nE "SCRIPT ERROR|Parse Error" build/logs/tests.log; then echo "::error::Engine errors found in build/logs/tests.log"; exit 1; fi
+          grep -E "^== [0-9]+ passed, 0 failed ==" build/logs/tests.log
+
+      - name: Capture environment screenshots (Mobile renderer on Mesa, Xvfb)
+        run: |
+          set -o pipefail
+          mkdir -p build/screenshots
+          xvfb-run -a -s "-screen 0 1920x1080x24" \
+            godot --path . --rendering-method mobile --rendering-driver vulkan \
+            -s res://tests/capture_screenshots.gd -- --out="$PWD/build/screenshots" \
+            2>&1 | tee build/logs/screenshots.log
+          # Shader compile errors only surface when a real renderer is active.
+          if grep -nE "SHADER ERROR|SCRIPT ERROR" build/logs/screenshots.log; then echo "::error::Engine errors found in build/logs/screenshots.log"; exit 1; fi
+          ls -la build/screenshots
+
+      - name: Configure Android export (SDK, JDK 17, debug keystore)
+        run: |
+          set -euo pipefail
+          KS="$HOME/debug.keystore"
+          keytool -genkeypair -v -keystore "$KS" -storepass android -keypass android \
+            -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000 > /dev/null 2>&1
+          mkdir -p ~/.config/godot
+          for f in editor_settings-4.tres editor_settings-4.4.tres; do
+            cat > ~/.config/godot/$f <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/java_sdk_path = "${JAVA_HOME_17_X64}"
+          export/android/debug_keystore = "${KS}"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+            sed -i 's/^          //' ~/.config/godot/$f
+          done
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KS" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
+
+      - name: Export Android debug APK
+        run: |
+          set -o pipefail
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android" build/android/ProjectAEGIS-debug.apk \
+            2>&1 | tee build/logs/export_android.log
+          test -s build/android/ProjectAEGIS-debug.apk
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt" \
+            dump badging build/android/ProjectAEGIS-debug.apk | grep -E "package:|sdkVersion|targetSdkVersion|native-code" \
+            | tee build/logs/apk_info.log
+          ls -la build/android
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: environment-screenshots
+          path: build/screenshots/
+          if-no-files-found: warn
+
+      - name: Upload Android debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: build/android/*.apk
+          if-no-files-found: error
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: build/logs/
+          if-no-files-found: warn

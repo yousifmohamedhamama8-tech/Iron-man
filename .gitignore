@@ -1,0 +1,15 @@
+# Godot
+.godot/
+*.import.tmp
+/android/
+build/
+*.apk
+*.aab
+*.keystore
+!debug.keystore.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/

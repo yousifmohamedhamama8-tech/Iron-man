@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3 uid="uid://b7aegiscam0001"]
+
+[ext_resource type="Script" path="res://scripts/camera/third_person_camera.gd" id="1_cam"]
+
+[node name="ThirdPersonCamera" type="Node3D"]
+script = ExtResource("1_cam")
+
+[node name="YawPivot" type="Node3D" parent="."]
+
+[node name="PitchPivot" type="Node3D" parent="YawPivot"]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="YawPivot/PitchPivot"]
+collision_mask = 5
+spring_length = 4.5
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="YawPivot/PitchPivot/SpringArm3D"]
+current = true
+fov = 65.0
+near = 0.05
+far = 3000.0
