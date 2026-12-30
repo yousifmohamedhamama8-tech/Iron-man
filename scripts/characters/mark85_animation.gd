@@ -221,7 +221,7 @@ func _blend_arm_aim(side: String, sx: float, w: float) -> void:
 		var target_q := Quaternion.from_euler(Vector3(0.0, -sx * 1.48, 0.0))
 		skeleton.set_bone_pose_rotation(idx, skeleton.get_bone_pose_rotation(idx).slerp(target_q, w))
 	# Splay fingers wide open when firing/charging repulsor
-	for fn in ["Thumb", "Index", "Middle", "Ring", "Pinky"]:
+	for fn: String in ["Thumb", "Index", "Middle", "Ring", "Pinky"]:
 		var b1 := "%s%s1" % [side, fn]
 		if _bone_idx.has(b1):
 			var idx: int = _bone_idx[b1]

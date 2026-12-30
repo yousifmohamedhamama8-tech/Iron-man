@@ -148,7 +148,7 @@ func _on_draw_holo() -> void:
 	var ret_r := 24.0 if wp.is_charging else 18.0
 	_canvas.draw_arc(c, ret_r, 0.0, TAU, 36, cyan, 1.8, true)
 	_canvas.draw_circle(c, 2.5, Color(0.9, 1.0, 1.0, 0.95))
-	for a in [0.0, PI * 0.5, PI, PI * 1.5]:
+	for a: float in [0.0, PI * 0.5, PI, PI * 1.5]:
 		var d := Vector2(cos(a), sin(a))
 		_canvas.draw_line(c + d * (ret_r + 3.0), c + d * (ret_r + 12.0), cyan, 2.0)
 	if wp.charge_progress > 0.02:
@@ -157,9 +157,9 @@ func _on_draw_holo() -> void:
 	# 4. Flight pitch-ladder ticks when airborne
 	if character.is_flying:
 		var pitch_deg := character.camera_rig.pitch if character.camera_rig else 0.0
-		for off_y in [-120.0, -60.0, 60.0, 120.0]:
-			var ly := c.y + off_y + clampf(pitch_deg, -25.0, 25.0) * 1.2
-			var hw := 180.0 if absf(off_y) < 80.0 else 135.0
+		for off_y: float in [-120.0, -60.0, 60.0, 120.0]:
+			var ly: float = c.y + off_y + clampf(pitch_deg, -25.0, 25.0) * 1.2
+			var hw: float = 180.0 if absf(off_y) < 80.0 else 135.0
 			_canvas.draw_line(Vector2(c.x - hw, ly), Vector2(c.x - hw + 36.0, ly), Color(cyan.r, cyan.g, cyan.b, 0.45), 2.0)
 			_canvas.draw_line(Vector2(c.x + hw - 36.0, ly), Vector2(c.x + hw, ly), Color(cyan.r, cyan.g, cyan.b, 0.45), 2.0)
 
