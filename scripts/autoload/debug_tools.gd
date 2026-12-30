@@ -4,13 +4,13 @@ extends Node
 
 signal overlay_toggled(visible: bool)
 
-var overlay_visible := true
+var overlay_visible := false
 var _watches: Dictionary = {}
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	log_info("DebugTools", "Project AEGIS %s | Godot %s | OS %s | renderer %s" % [
+	log_info("DebugTools", "Iron Man Mark 85 %s | Godot %s | OS %s | renderer %s" % [
 		ProjectSettings.get_setting("application/config/version"),
 		Engine.get_version_info().string,
 		OS.get_name(),

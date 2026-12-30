@@ -6,8 +6,8 @@ config_version=5
 
 [application]
 
-config/name="Project AEGIS"
-config/description="Third-person armored-hero action game - character foundation test environment."
+config/name="Iron Man Mark 85"
+config/description="Third-person Iron Man Mark 85 character systems and empty test environment."
 config/version="0.1.0"
 run/main_scene="res://scenes/test/test_environment.tscn"
 config/features=PackedStringArray("4.4", "Mobile")

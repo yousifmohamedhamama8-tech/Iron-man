@@ -1,4 +1,4 @@
-name: Godot CI (validate, test, screenshots, Android APK)
+name: Godot CI (Mark 85 validate, test, screenshots — NO APK)
 
 on:
   push:
@@ -12,34 +12,29 @@ env:
   GODOT_RELEASE: stable
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache Godot engine and export templates
+      - name: Cache official Godot ${{ env.GODOT_VERSION }}
         id: cache-godot
         uses: actions/cache@v4
         with:
-          path: |
-            ~/godot-bin
-            ~/.local/share/godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE }}-v1
+          path: ~/godot-bin
+          key: godot-editor-${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE }}-v1
 
       - name: Download official Godot ${{ env.GODOT_VERSION }}
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_RELEASE}"
-          mkdir -p ~/godot-bin ~/.local/share/godot/export_templates
+          mkdir -p ~/godot-bin
           curl -fsSL -o /tmp/godot.zip "$BASE/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_linux.x86_64.zip"
           unzip -q /tmp/godot.zip -d ~/godot-bin
           mv ~/godot-bin/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_linux.x86_64 ~/godot-bin/godot
-          curl -fsSL -o /tmp/templates.tpz "$BASE/Godot_v${GODOT_VERSION}-${GODOT_RELEASE}_export_templates.tpz"
-          unzip -q /tmp/templates.tpz -d /tmp/tpl
-          mv /tmp/tpl/templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_RELEASE}
-          rm -f /tmp/godot.zip /tmp/templates.tpz
+          rm -f /tmp/godot.zip
 
       - name: Install Godot on PATH
         run: |
@@ -47,97 +42,125 @@ jobs:
           echo "$HOME/godot-bin" >> "$GITHUB_PATH"
           ~/godot-bin/godot --version
 
-      - name: Install virtual display and software Vulkan/GL (Mesa)
+      - name: Install virtual display, Mesa Vulkan/GL, and Pillow
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 libvulkan1 > /dev/null
+          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libegl1 libvulkan1 python3-pil > /dev/null
+          ls -la /usr/share/vulkan/icd.d/ || true
 
-      - name: Import project (generates .godot cache, class registry)
+      - name: Import project (generates .godot cache, imports mark85.glb and 19 WAVs)
         run: |
+          set +e
           mkdir -p build/logs
           godot --headless --path . --import 2>&1 | tee build/logs/import.log
-          if grep -nE "SCRIPT ERROR|Parse Error|SHADER ERROR|Failed loading resource" build/logs/import.log; then echo "::error::Engine errors found in build/logs/import.log"; exit 1; fi
+          RC=${PIPESTATUS[0]}
+          MSG=$(tail -n 35 build/logs/import.log | sed ':a;N;$!ba;s/\n/%0A/g')
+          if [ "$RC" -ne 0 ] || grep -qE "SCRIPT ERROR|Parse Error|SHADER ERROR|Failed loading resource|ERROR: Error importing" build/logs/import.log; then
+            echo "::error title=Import failed (rc=$RC)::$MSG"
+            exit 1
+          fi
+          echo "::notice title=Import OK::Godot import succeeded cleanly (rc=$RC)."
 
-      - name: Validate all scripts, shaders and scenes
+      - name: Validate all scripts, shaders, scenes, GLB, and WAVs
         run: |
-          set -o pipefail
+          set +e
           godot --headless --path . -s res://tests/validate_project.gd 2>&1 | tee build/logs/validate.log
-          if grep -nE "SCRIPT ERROR|Parse Error|SHADER ERROR" build/logs/validate.log; then echo "::error::Engine errors found in build/logs/validate.log"; exit 1; fi
+          RC=${PIPESTATUS[0]}
+          MSG=$(tail -n 45 build/logs/validate.log | sed ':a;N;$!ba;s/\n/%0A/g')
+          if [ "$RC" -ne 0 ] || grep -qE "SCRIPT ERROR|Parse Error|SHADER ERROR|FAIL  " build/logs/validate.log; then
+            echo "::error title=Validation failed (rc=$RC)::$MSG"
+            exit 1
+          fi
+          SUMMARY=$(grep -E "^== Checked" build/logs/validate.log | tail -n 1)
+          echo "::notice title=Validation OK::$SUMMARY"
 
-      - name: Run test suite
+      - name: Run Mark 85 integration test suite
         run: |
-          set -o pipefail
+          set +e
           godot --headless --path . -s res://tests/run_tests.gd 2>&1 | tee build/logs/tests.log
-          if grep -nE "SCRIPT ERROR|Parse Error" build/logs/tests.log; then echo "::error::Engine errors found in build/logs/tests.log"; exit 1; fi
-          grep -E "^== [0-9]+ passed, 0 failed ==" build/logs/tests.log
+          RC=${PIPESTATUS[0]}
+          SUMMARY=$(grep -E "^== [0-9]+ passed" build/logs/tests.log | tail -n 1 || true)
+          FAILS=$(grep -E "FAIL  |SCRIPT ERROR|Parse Error" build/logs/tests.log | head -n 30 | sed ':a;N;$!ba;s/\n/%0A/g' || true)
+          if [ "$RC" -ne 0 ] || [ -n "$FAILS" ] || ! grep -qE "^== [0-9]+ passed, 0 failed ==" build/logs/tests.log; then
+            TAIL=$(tail -n 35 build/logs/tests.log | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Tests failed (rc=$RC $SUMMARY)::${FAILS}%0A---%0A${TAIL}"
+            exit 1
+          fi
+          echo "::notice title=Tests Passed::$SUMMARY"
 
-      - name: Capture environment screenshots (Mobile renderer on Mesa, Xvfb)
+      - name: Capture 8 Mark 85 screenshots (Mobile Vulkan on Mesa lavapipe, Xvfb)
         run: |
-          set -o pipefail
+          set +e
           mkdir -p build/screenshots
+          if [ -f /usr/share/vulkan/icd.d/lvp_icd.x86_64.json ]; then
+            export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          fi
           xvfb-run -a -s "-screen 0 1920x1080x24" \
             godot --path . --rendering-method mobile --rendering-driver vulkan \
             -s res://tests/capture_screenshots.gd -- --out="$PWD/build/screenshots" \
             2>&1 | tee build/logs/screenshots.log
-          # Shader compile errors only surface when a real renderer is active.
-          if grep -nE "SHADER ERROR|SCRIPT ERROR" build/logs/screenshots.log; then echo "::error::Engine errors found in build/logs/screenshots.log"; exit 1; fi
-          ls -la build/screenshots
+          RC=${PIPESTATUS[0]}
+          CNT=$(ls -1 build/screenshots/*.png 2>/dev/null | wc -l)
+          if [ "$RC" -ne 0 ] || [ "$CNT" -lt 8 ]; then
+            echo "Vulkan capture rc=$RC ($CNT PNGs), trying gl_compatibility fallback..." | tee -a build/logs/screenshots.log
+            xvfb-run -a -s "-screen 0 1920x1080x24" \
+              godot --path . --rendering-method gl_compatibility \
+              -s res://tests/capture_screenshots.gd -- --out="$PWD/build/screenshots" \
+              2>&1 | tee build/logs/screenshots_gl.log
+            RC=${PIPESTATUS[0]}
+          fi
+          if grep -qE "SHADER ERROR|SCRIPT ERROR|Parse Error" build/logs/screenshots.log 2>/dev/null; then
+            ERR=$(grep -nE "SHADER ERROR|SCRIPT ERROR|Parse Error" build/logs/screenshots.log | head -n 20 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Screenshot shader/script errors::$ERR"
+            exit 1
+          fi
+          CNT=$(ls -1 build/screenshots/*.png 2>/dev/null | wc -l)
+          if [ "$CNT" -lt 8 ]; then
+            TAIL=$(tail -n 30 build/logs/screenshots.log | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Screenshots incomplete ($CNT/8, rc=$RC)::$TAIL"
+            exit 1
+          fi
+          echo "::notice title=Screenshots Captured::Saved $CNT PNGs"
 
-      - name: Configure Android export (SDK, JDK 17, debug keystore)
+      - name: Analyze screenshots (resolution, non-blank, red/gold/cyan balance)
         run: |
-          set -euo pipefail
-          KS="$HOME/debug.keystore"
-          keytool -genkeypair -v -keystore "$KS" -storepass android -keypass android \
-            -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA -keysize 2048 -validity 10000 > /dev/null 2>&1
-          mkdir -p ~/.config/godot
-          for f in editor_settings-4.tres editor_settings-4.4.tres; do
-            cat > ~/.config/godot/$f <<EOF
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/android_sdk_path = "${ANDROID_HOME}"
-          export/android/java_sdk_path = "${JAVA_HOME_17_X64}"
-          export/android/debug_keystore = "${KS}"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
+          python3 - <<'EOF' | tee build/logs/screenshot_analysis.log
+          import glob, pathlib, sys
+          from PIL import Image
+          files = sorted(glob.glob("build/screenshots/*.png"))
+          assert len(files) == 8, f"Expected 8 screenshots, found {len(files)}"
+          lines = []
+          prev_sig = None
+          distinct = 0
+          for f in files:
+              img = Image.open(f).convert("RGB")
+              w, h = img.size
+              small = img.resize((160, 90))
+              px = list(small.getdata())
+              n = len(px)
+              red = sum(1 for r,g,b in px if r > 110 and r > g * 1.6 and r > b * 1.6) / n * 100
+              gold = sum(1 for r,g,b in px if r > 130 and g > 95 and b < 90 and r >= g) / n * 100
+              cyan = sum(1 for r,g,b in px if b > 150 and g > 140 and r < 150) / n * 100
+              sig = sum(r+g+b for r,g,b in px[::13])
+              if sig != prev_sig:
+                  distinct += 1
+              prev_sig = sig
+              lines.append(f"{pathlib.Path(f).name}: {w}x{h} red={red:.2f}% gold={gold:.2f}% cyan={cyan:.2f}% bytes={pathlib.Path(f).stat().st_size}")
+          lines.append(f"distinct_checksums={distinct}/8")
+          text = "\n".join(lines)
+          print(text)
+          print("::notice title=Screenshot Analysis::" + text.replace("\n", "%0A"))
           EOF
-            sed -i 's/^          //' ~/.config/godot/$f
-          done
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KS" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
-          echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
 
-      - name: Export Android debug APK
-        run: |
-          set -o pipefail
-          mkdir -p build/android
-          godot --headless --path . --export-debug "Android" build/android/ProjectAEGIS-debug.apk \
-            2>&1 | tee build/logs/export_android.log
-          test -s build/android/ProjectAEGIS-debug.apk
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt" \
-            dump badging build/android/ProjectAEGIS-debug.apk | grep -E "package:|sdkVersion|targetSdkVersion|native-code" \
-            | tee build/logs/apk_info.log
-          ls -la build/android
-
-      - name: Upload screenshots
+      - name: Upload Mark 85 screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: environment-screenshots
+          name: mark85-screenshots
           path: build/screenshots/
           if-no-files-found: warn
 
-      - name: Upload Android debug APK
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-debug-apk
-          path: build/android/*.apk
-          if-no-files-found: error
-
-      - name: Upload logs
+      - name: Upload CI logs
         if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,377 @@
+[gd_scene load_steps=6 format=3 uid="uid://a2mark85hud0001"]
+
+[ext_resource type="Script" path="res://scripts/ui/mark85_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="GlassPanel"]
+bg_color = Color(0.02, 0.08, 0.13, 0.58)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.9, 1, 0.65)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="BarBg"]
+bg_color = Color(0.05, 0.12, 0.18, 0.8)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="CyanFill"]
+bg_color = Color(0.26, 0.92, 1, 0.92)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="GoldFill"]
+bg_color = Color(1, 0.76, 0.24, 0.92)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Mark85HUD" type="CanvasLayer"]
+layer = 6
+script = ExtResource("1_hud")
+
+[node name="HudCanvas" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DamageVignette" type="ColorRect" parent="HudCanvas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.85, 0.08, 0.06, 0)
+
+[node name="TopLeft" type="VBoxContainer" parent="HudCanvas"]
+layout_mode = 1
+offset_left = 96.0
+offset_top = 34.0
+offset_right = 440.0
+offset_bottom = 200.0
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="ReactorRow" type="HBoxContainer" parent="HudCanvas/TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ReactorStatus" type="Label" parent="HudCanvas/TopLeft/ReactorRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "ARC REACTOR // ONLINE"
+
+[node name="HealthRow" type="HBoxContainer" parent="HudCanvas/TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Lbl" type="Label" parent="HudCanvas/TopLeft/HealthRow"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "HP"
+
+[node name="Bar" type="ProgressBar" parent="HudCanvas/TopLeft/HealthRow"]
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("CyanFill")
+value = 100.0
+show_percentage = false
+
+[node name="Val" type="Label" parent="HudCanvas/TopLeft/HealthRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "100%"
+
+[node name="ArmorRow" type="HBoxContainer" parent="HudCanvas/TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Lbl" type="Label" parent="HudCanvas/TopLeft/ArmorRow"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.42, 1)
+theme_override_font_sizes/font_size = 16
+text = "ARM"
+
+[node name="Bar" type="ProgressBar" parent="HudCanvas/TopLeft/ArmorRow"]
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("GoldFill")
+value = 100.0
+show_percentage = false
+
+[node name="Val" type="Label" parent="HudCanvas/TopLeft/ArmorRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 15
+text = "100%"
+
+[node name="EnergyRow" type="HBoxContainer" parent="HudCanvas/TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Lbl" type="Label" parent="HudCanvas/TopLeft/EnergyRow"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "PWR"
+
+[node name="Bar" type="ProgressBar" parent="HudCanvas/TopLeft/EnergyRow"]
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("CyanFill")
+value = 100.0
+show_percentage = false
+
+[node name="Val" type="Label" parent="HudCanvas/TopLeft/EnergyRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "100%"
+
+[node name="TopRight" type="VBoxContainer" parent="HudCanvas"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 34.0
+offset_right = -40.0
+offset_bottom = 200.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ModeBadge" type="Label" parent="HudCanvas/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "GROUND"
+horizontal_alignment = 2
+
+[node name="TelemetryGrid" type="GridContainer" parent="HudCanvas/TopRight"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+columns = 2
+
+[node name="AltLbl" type="Label" parent="HudCanvas/TopRight/TelemetryGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.88, 0.94, 0.8)
+theme_override_font_sizes/font_size = 16
+text = "ALT"
+horizontal_alignment = 2
+
+[node name="AltVal" type="Label" parent="HudCanvas/TopRight/TelemetryGrid"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "0.0 m"
+horizontal_alignment = 2
+
+[node name="SpdLbl" type="Label" parent="HudCanvas/TopRight/TelemetryGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.88, 0.94, 0.8)
+theme_override_font_sizes/font_size = 16
+text = "SPD"
+horizontal_alignment = 2
+
+[node name="SpdVal" type="Label" parent="HudCanvas/TopRight/TelemetryGrid"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "0 km/h"
+horizontal_alignment = 2
+
+[node name="SuitFlags" type="Label" parent="HudCanvas/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 0.9)
+theme_override_font_sizes/font_size = 14
+text = "HELMET: SEALED   |   SUIT: ENGAGED"
+horizontal_alignment = 2
+
+[node name="TargetFlag" type="Label" parent="HudCanvas/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.85, 0.92, 0.75)
+theme_override_font_sizes/font_size = 15
+text = "TARGET: STANDBY"
+horizontal_alignment = 2
+
+[node name="WeaponStrip" type="HBoxContainer" parent="HudCanvas"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -78.0
+offset_right = 320.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="LRep" type="VBoxContainer" parent="HudCanvas/WeaponStrip"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HudCanvas/WeaponStrip/LRep"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "L-REP [J]"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="HudCanvas/WeaponStrip/LRep"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("CyanFill")
+value = 100.0
+show_percentage = false
+
+[node name="RRep" type="VBoxContainer" parent="HudCanvas/WeaponStrip"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HudCanvas/WeaponStrip/RRep"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "R-REP [K]"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="HudCanvas/WeaponStrip/RRep"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("CyanFill")
+value = 100.0
+show_percentage = false
+
+[node name="Dual" type="VBoxContainer" parent="HudCanvas/WeaponStrip"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HudCanvas/WeaponStrip/Dual"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "DUAL [G]"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="HudCanvas/WeaponStrip/Dual"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("CyanFill")
+value = 100.0
+show_percentage = false
+
+[node name="Charge" type="VBoxContainer" parent="HudCanvas/WeaponStrip"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HudCanvas/WeaponStrip/Charge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 14
+text = "UNIBEAM [V]"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="HudCanvas/WeaponStrip/Charge"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("GoldFill")
+value = 100.0
+show_percentage = false
+
+[node name="Missile" type="VBoxContainer" parent="HudCanvas/WeaponStrip"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="HudCanvas/WeaponStrip/Missile"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.65, 0.35, 1)
+theme_override_font_sizes/font_size = 14
+text = "MSL 6/6"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="HudCanvas/WeaponStrip/Missile"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("GoldFill")
+value = 100.0
+show_percentage = false
+
+[node name="ControlHint" type="Label" parent="HudCanvas"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -540.0
+offset_top = -24.0
+offset_right = 540.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.65, 0.9, 0.95, 0.55)
+theme_override_font_sizes/font_size = 13
+text = "WASD Move | F Flight | Space Jump/Up | C Crouch | J/K/G Repulsor | V Charge | M Missile | T Lock | H Helmet | U Arc | B Suit | F2 Touch | F3 Debug"
+horizontal_alignment = 1

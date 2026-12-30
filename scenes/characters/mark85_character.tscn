@@ -1,0 +1,46 @@
+[gd_scene load_steps=10 format=3 uid="uid://e9mark85hero001"]
+
+[ext_resource type="Script" path="res://scripts/characters/mark85_character.gd" id="1_char"]
+[ext_resource type="PackedScene" path="res://assets/characters/mark85/models/mark85.glb" id="2_glb"]
+[ext_resource type="Script" path="res://scripts/characters/mark85_stats.gd" id="3_stats"]
+[ext_resource type="Script" path="res://scripts/characters/mark85_animation.gd" id="4_anim"]
+[ext_resource type="Script" path="res://scripts/characters/mark85_suit_mechanisms.gd" id="5_mech"]
+[ext_resource type="Script" path="res://scripts/characters/mark85_thrusters.gd" id="6_thr"]
+[ext_resource type="Script" path="res://scripts/characters/mark85_weapons.gd" id="7_wpn"]
+[ext_resource type="Script" path="res://scripts/characters/mark85_audio.gd" id="8_sfx"]
+
+[sub_resource type="CapsuleShape3D" id="HeroCapsule"]
+radius = 0.36
+height = 1.9
+
+[node name="Mark85Character" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_char")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("HeroCapsule")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
+
+[node name="Mark85Model" parent="VisualRoot" instance=ExtResource("2_glb")]
+
+[node name="SuitStats" type="Node" parent="."]
+script = ExtResource("3_stats")
+
+[node name="AnimationController" type="Node" parent="."]
+script = ExtResource("4_anim")
+
+[node name="SuitMechanisms" type="Node" parent="."]
+script = ExtResource("5_mech")
+
+[node name="ThrusterVFX" type="Node" parent="."]
+script = ExtResource("6_thr")
+
+[node name="WeaponSystem" type="Node" parent="."]
+script = ExtResource("7_wpn")
+
+[node name="AudioController" type="Node" parent="."]
+script = ExtResource("8_sfx")

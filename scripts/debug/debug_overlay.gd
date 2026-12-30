@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 		return
 	_accum = 0.0
 	var lines := PackedStringArray()
-	lines.append("PROJECT AEGIS  |  test environment  |  v%s" % ProjectSettings.get_setting("application/config/version"))
+	lines.append("IRON MAN MARK 85  |  test environment  |  v%s" % ProjectSettings.get_setting("application/config/version"))
 	lines.append("FPS %d   (%.2f ms)" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
 	lines.append("Draw calls %d   Primitives %d   Objects %d" % [
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),

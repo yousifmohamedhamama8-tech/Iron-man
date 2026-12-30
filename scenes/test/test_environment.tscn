@@ -1,11 +1,12 @@
-[gd_scene load_steps=19 format=3 uid="uid://c4aegistestenv1"]
+[gd_scene load_steps=15 format=3 uid="uid://c4aegistestenv1"]
 
 [ext_resource type="Script" path="res://scripts/environment/test_environment.gd" id="1_env"]
 [ext_resource type="Shader" path="res://shaders/debug_grid_ground.gdshader" id="2_grid"]
 [ext_resource type="PackedScene" path="res://scenes/camera/third_person_camera.tscn" id="3_cam"]
-[ext_resource type="Script" path="res://scripts/debug/camera_test_rig.gd" id="4_rig"]
+[ext_resource type="PackedScene" path="res://scenes/characters/mark85_character.tscn" id="4_hero"]
 [ext_resource type="Script" path="res://scripts/debug/debug_overlay.gd" id="5_overlay"]
-[ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="6_joy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mark85_hud.tscn" id="6_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mark85_touch_controls.tscn" id="7_touch"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.22, 0.42, 0.72, 1)
@@ -23,16 +24,16 @@ sky_material = SubResource("SkyMat")
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_energy = 0.8
+ambient_light_energy = 0.85
 reflected_light_source = 2
 tonemap_mode = 3
 tonemap_white = 6.0
 glow_enabled = true
-glow_intensity = 0.5
-glow_bloom = 0.05
+glow_intensity = 0.55
+glow_bloom = 0.06
 fog_enabled = true
 fog_light_color = Color(0.66, 0.74, 0.84, 1)
-fog_density = 0.0015
+fog_density = 0.0012
 fog_sky_affect = 0.0
 
 [sub_resource type="ShaderMaterial" id="GroundMat"]
@@ -45,33 +46,8 @@ size = Vector2(2000, 2000)
 
 [sub_resource type="WorldBoundaryShape3D" id="GroundShape"]
 
-[sub_resource type="StandardMaterial3D" id="RefMat"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.1, 0.9, 1, 0.35)
-
-[sub_resource type="CylinderMesh" id="HeightPole"]
-material = SubResource("RefMat")
-top_radius = 0.02
-bottom_radius = 0.02
-height = 1.9
-
-[sub_resource type="TorusMesh" id="Footprint"]
-material = SubResource("RefMat")
-inner_radius = 0.38
-outer_radius = 0.42
-rings = 48
-
-[sub_resource type="PrismMesh" id="FacingArrow"]
-material = SubResource("RefMat")
-size = Vector3(0.3, 0.45, 0.02)
-
-[sub_resource type="BoxMesh" id="HeightTick"]
-material = SubResource("RefMat")
-size = Vector3(0.3, 0.01, 0.01)
-
 [sub_resource type="StyleBoxFlat" id="PanelStyle"]
-bg_color = Color(0, 0, 0, 0.55)
+bg_color = Color(0, 0, 0, 0.62)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -86,7 +62,7 @@ environment = SubResource("Env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.556670, 0, 50, 0)
 light_color = Color(1, 0.96, 0.9, 1)
-light_energy = 1.4
+light_energy = 1.65
 light_angular_distance = 0.5
 shadow_enabled = true
 directional_shadow_max_distance = 120.0
@@ -101,40 +77,13 @@ mesh = SubResource("GroundMesh")
 [node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("GroundShape")
 
-[node name="CameraTestRig" type="Node3D" parent="."]
-script = ExtResource("4_rig")
-
-[node name="HeightPole" type="MeshInstance3D" parent="CameraTestRig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
-cast_shadow = 0
-mesh = SubResource("HeightPole")
-
-[node name="HeightTick" type="MeshInstance3D" parent="CameraTestRig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
-cast_shadow = 0
-mesh = SubResource("HeightTick")
-
-[node name="Footprint" type="MeshInstance3D" parent="CameraTestRig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
-cast_shadow = 0
-mesh = SubResource("Footprint")
-
-[node name="FacingArrow" type="MeshInstance3D" parent="CameraTestRig"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, -0.65)
-cast_shadow = 0
-mesh = SubResource("FacingArrow")
-
-[node name="Label" type="Label3D" parent="CameraTestRig"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
-billboard = 1
-no_depth_test = true
-modulate = Color(0.6, 1, 1, 0.9)
-pixel_size = 0.004
-text = "CAMERA TEST RIG  (scale ref 1.90 m)"
-font_size = 40
-outline_size = 8
+[node name="Mark85Character" parent="." instance=ExtResource("4_hero")]
 
 [node name="ThirdPersonCamera" parent="." instance=ExtResource("3_cam")]
+
+[node name="Mark85HUD" parent="." instance=ExtResource("6_hud")]
+
+[node name="Mark85TouchControls" parent="." instance=ExtResource("7_touch")]
 
 [node name="DebugOverlay" type="CanvasLayer" parent="."]
 layer = 10
@@ -142,9 +91,9 @@ script = ExtResource("5_overlay")
 
 [node name="Panel" type="PanelContainer" parent="DebugOverlay"]
 offset_left = 16.0
-offset_top = 16.0
+offset_top = 180.0
 offset_right = 620.0
-offset_bottom = 60.0
+offset_bottom = 240.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("PanelStyle")
 
@@ -159,79 +108,5 @@ theme_override_constants/margin_bottom = 8
 [node name="Stats" type="Label" parent="DebugOverlay/Panel/Margin"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 1, 0.8, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 18
 text = "Debug overlay"
-
-[node name="TouchControls" type="CanvasLayer" parent="."]
-layer = 5
-
-[node name="Joystick" type="Control" parent="TouchControls"]
-layout_mode = 3
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 60.0
-offset_top = -340.0
-offset_right = 340.0
-offset_bottom = -60.0
-grow_vertical = 0
-mouse_filter = 2
-script = ExtResource("6_joy")
-
-[node name="UpButton" type="Button" parent="TouchControls"]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -380.0
-offset_right = -60.0
-offset_bottom = -240.0
-grow_horizontal = 0
-grow_vertical = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 36
-text = "UP"
-
-[node name="DownButton" type="Button" parent="TouchControls"]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -200.0
-offset_right = -60.0
-offset_bottom = -60.0
-grow_horizontal = 0
-grow_vertical = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 36
-text = "DOWN"
-
-[node name="DebugButton" type="Button" parent="TouchControls"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -180.0
-offset_top = 20.0
-offset_right = -40.0
-offset_bottom = 100.0
-grow_horizontal = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 30
-text = "DBG"
-
-[node name="ResetButton" type="Button" parent="TouchControls"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -340.0
-offset_top = 20.0
-offset_right = -200.0
-offset_bottom = 100.0
-grow_horizontal = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 30
-text = "RESET"

@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3 uid="uid://d3mark85bolt001"]
+
+[ext_resource type="Script" path="res://scripts/weapons/repulsor_projectile.gd" id="1_bolt"]
+[ext_resource type="Shader" path="res://shaders/repulsor_glow.gdshader" id="2_glow"]
+
+[sub_resource type="ShaderMaterial" id="CoreMat"]
+shader = ExtResource("2_glow")
+shader_parameter/glow_color = Color(0.55, 0.96, 1, 1)
+shader_parameter/hot_color = Color(1, 1, 1, 1)
+shader_parameter/intensity = 4.2
+shader_parameter/pulse_speed = 24.0
+shader_parameter/rim_power = 1.4
+
+[sub_resource type="CapsuleMesh" id="CoreMesh"]
+radius = 0.075
+height = 1.15
+radial_segments = 12
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="HaloMat"]
+shader = ExtResource("2_glow")
+shader_parameter/glow_color = Color(0.2, 0.78, 1, 1)
+shader_parameter/hot_color = Color(0.75, 0.96, 1, 1)
+shader_parameter/intensity = 2.0
+shader_parameter/pulse_speed = 18.0
+shader_parameter/rim_power = 2.6
+
+[sub_resource type="SphereMesh" id="HaloMesh"]
+radius = 0.14
+height = 0.28
+radial_segments = 12
+rings = 6
+
+[node name="RepulsorProjectile" type="Node3D"]
+script = ExtResource("1_bolt")
+
+[node name="BoltCore" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
+material_override = SubResource("CoreMat")
+cast_shadow = 0
+mesh = SubResource("CoreMesh")
+
+[node name="BoltHalo" type="MeshInstance3D" parent="."]
+material_override = SubResource("HaloMat")
+cast_shadow = 0
+mesh = SubResource("HaloMesh")
+
+[node name="BoltLight" type="OmniLight3D" parent="."]
+light_color = Color(0.45, 0.94, 1, 1)
+light_energy = 2.4
+omni_range = 5.5

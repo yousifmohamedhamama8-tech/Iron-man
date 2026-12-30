@@ -1,7 +1,7 @@
 extends Node
-## Registers all input actions in code so bindings live in one reviewable place
-## instead of the verbose serialized form in project.godot.
-## Touch controls are handled separately by the on-screen UI (see scripts/ui).
+## Registers all input actions in code so bindings live in one reviewable place.
+## Preserves all Phase 1 actions and adds Mark 85 movement, flight, combat,
+## suit-mechanism, and UI toggles.
 
 const KEY_BINDINGS := {
 	"move_forward": [KEY_W, KEY_UP],
@@ -11,6 +11,21 @@ const KEY_BINDINGS := {
 	"move_up": [KEY_SPACE, KEY_E],
 	"move_down": [KEY_CTRL, KEY_Q],
 	"move_fast": [KEY_SHIFT],
+	"jump": [KEY_SPACE],
+	"crouch": [KEY_C],
+	"toggle_flight": [KEY_F],
+	"fire_repulsor_left": [KEY_J],
+	"fire_repulsor_right": [KEY_K],
+	"fire_repulsor_dual": [KEY_G],
+	"charge_attack": [KEY_V],
+	"launch_missile": [KEY_M, KEY_1],
+	"target_lock": [KEY_TAB, KEY_T],
+	"toggle_helmet": [KEY_H],
+	"toggle_arc_reactor": [KEY_U],
+	"toggle_suit_assembly": [KEY_B],
+	"debug_test_damage": [KEY_X],
+	"debug_repair_suit": [KEY_Z],
+	"toggle_touch_ui": [KEY_F2],
 	"debug_toggle_overlay": [KEY_F3],
 	"debug_toggle_wireframe": [KEY_F4],
 	"debug_reset_rig": [KEY_R],
