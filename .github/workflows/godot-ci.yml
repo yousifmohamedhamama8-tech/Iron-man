@@ -125,8 +125,17 @@ jobs:
       - name: Analyze screenshots (resolution, non-blank, red/gold/cyan balance)
         run: |
           python3 - <<'EOF' | tee build/logs/screenshot_analysis.log
-          import glob, pathlib, sys
+          import glob, pathlib
           from PIL import Image
+          hdr = ""
+          for p in ["build/logs/screenshots.log", "build/logs/screenshots_gl.log"]:
+              fp = pathlib.Path(p)
+              if fp.exists():
+                  for line in fp.read_text(errors="ignore").splitlines():
+                      if "Renderer:" in line or "Vulkan" in line or "OpenGL" in line or "fallback" in line:
+                          hdr += f"[{p}] {line}\n"
+                          if len(hdr) > 400:
+                              break
           files = sorted(glob.glob("build/screenshots/*.png"))
           assert len(files) == 8, f"Expected 8 screenshots, found {len(files)}"
           lines = []
@@ -135,19 +144,23 @@ jobs:
           for f in files:
               img = Image.open(f).convert("RGB")
               w, h = img.size
-              small = img.resize((160, 90))
-              px = list(small.getdata())
+              cx0, cy0, cx1, cy1 = int(w*0.3), int(h*0.18), int(w*0.7), int(h*0.85)
+              crop = img.crop((cx0, cy0, cx1, cy1)).resize((120, 90))
+              px = list(crop.getdata())
               n = len(px)
-              red = sum(1 for r,g,b in px if r > 110 and r > g * 1.6 and r > b * 1.6) / n * 100
-              gold = sum(1 for r,g,b in px if r > 130 and g > 95 and b < 90 and r >= g) / n * 100
-              cyan = sum(1 for r,g,b in px if b > 150 and g > 140 and r < 150) / n * 100
-              sig = sum(r+g+b for r,g,b in px[::13])
+              red = sum(1 for r,g,b in px if r > 80 and r > g * 1.45 and r > b * 1.45) / n * 100
+              gold = sum(1 for r,g,b in px if r > 105 and g > 75 and b < 95 and r >= g * 0.95) / n * 100
+              cyan = sum(1 for r,g,b in px if b > 140 and g > 130 and r < 140) / n * 100
+              mr = sum(p[0] for p in px)/n
+              mg = sum(p[1] for p in px)/n
+              mb = sum(p[2] for p in px)/n
+              sig = sum(r+g+b for r,g,b in px[::11])
               if sig != prev_sig:
                   distinct += 1
               prev_sig = sig
-              lines.append(f"{pathlib.Path(f).name}: {w}x{h} red={red:.2f}% gold={gold:.2f}% cyan={cyan:.2f}% bytes={pathlib.Path(f).stat().st_size}")
+              lines.append(f"{pathlib.Path(f).name}: {w}x{h} center_red={red:.1f}% gold={gold:.1f}% cyan={cyan:.1f}% mean=({mr:.0f},{mg:.0f},{mb:.0f})")
           lines.append(f"distinct_checksums={distinct}/8")
-          text = "\n".join(lines)
+          text = (hdr.strip() + "\n" if hdr.strip() else "") + "\n".join(lines)
           print(text)
           print("::notice title=Screenshot Analysis::" + text.replace("\n", "%0A"))
           EOF

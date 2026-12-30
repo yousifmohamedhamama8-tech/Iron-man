@@ -39,6 +39,7 @@ func initialize(p_visual_root: Node3D, p_stats: Mark85SuitStats, p_anim: Mark85A
 	if stats:
 		stats.stats_changed.connect(_update_damage_materials)
 		stats.damage_taken.connect(_on_damage_taken)
+	_update_damage_materials()
 	_apply_emissives()
 
 
@@ -164,14 +165,24 @@ func _on_damage_taken(_amount: float) -> void:
 
 func _update_damage_materials() -> void:
 	var dmg := 1.0 - clampf(stats.armor_integrity / maxf(stats.max_armor, 1.0), 0.0, 1.0)
-	for mname in ["Mat_ArmorRed", "Mat_ArmorGold"]:
-		if _materials.has(mname):
-			var mat: BaseMaterial3D = _materials[mname]
-			var base_c: Color = _base_albedo[mname]
-			var base_r: float = _base_rough[mname]
-			# Subtle scorch darkening & rougher battle wear as armor drops
-			mat.albedo_color = base_c.lerp(Color(0.18, 0.16, 0.15), dmg * 0.45)
-			mat.roughness = clampf(base_r + dmg * 0.35, 0.15, 0.95)
+	if _materials.has("Mat_ArmorRed"):
+		var mr: StandardMaterial3D = _materials["Mat_ArmorRed"] as StandardMaterial3D
+		if mr:
+			mr.metallic = 0.62
+			mr.clearcoat_enabled = true
+			mr.clearcoat = 0.85 * (1.0 - dmg * 0.6)
+			mr.clearcoat_roughness = 0.14 + dmg * 0.35
+			mr.albedo_color = Color(1.0, 0.92, 0.92).lerp(Color(0.22, 0.18, 0.17), dmg * 0.48)
+			mr.roughness = clampf(0.32 + dmg * 0.35, 0.22, 0.92)
+	if _materials.has("Mat_ArmorGold"):
+		var mg: StandardMaterial3D = _materials["Mat_ArmorGold"] as StandardMaterial3D
+		if mg:
+			mg.metallic = 0.78
+			mg.clearcoat_enabled = true
+			mg.clearcoat = 0.75 * (1.0 - dmg * 0.6)
+			mg.clearcoat_roughness = 0.16 + dmg * 0.32
+			mg.albedo_color = Color(1.0, 0.96, 0.88).lerp(Color(0.28, 0.24, 0.18), dmg * 0.45)
+			mg.roughness = clampf(0.28 + dmg * 0.32, 0.18, 0.88)
 	if _damage_sparks:
 		_damage_sparks.emitting = dmg > 0.50
 
